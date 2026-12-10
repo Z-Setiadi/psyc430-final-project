@@ -1,0 +1,278 @@
+{
+  "random_seed": 42,
+  "split_unit": [
+    "id",
+    "condition"
+  ],
+  "training_participant_groups": 80,
+  "testing_participant_groups": 20,
+  "training_condition_counts": {
+    "1": 40,
+    "2": 40
+  },
+  "testing_condition_counts": {
+    "1": 10,
+    "2": 10
+  },
+  "utility_difference_equation": "delta_0 + beta_1*AI_confidence + beta_2*rel_qual - gamma_1*perceived_ability - gamma_2*demonstrated_ability",
+  "reported_confidence_model": {
+    "AI_confidence_predictor": "ai_belief",
+    "coefficients": {
+      "delta_0": -0.3173041002410578,
+      "beta_1": -0.18748391275963433,
+      "beta_2": 0.0918239758437719,
+      "gamma_1": 0.9070015476339195,
+      "gamma_2": -0.08490076963585846
+    },
+    "training": {
+      "training_observations": 2086,
+      "training_excluded_ambiguous_adoption": 236,
+      "training_excluded_missing_predictors": 78,
+      "training_log_likelihood": -1381.1108015345542,
+      "iterations": 5
+    },
+    "testing": {
+      "testing_observations": 531,
+      "testing_excluded_ambiguous_adoption": 49,
+      "testing_excluded_missing_predictors": 20,
+      "testing_log_likelihood": -361.5662924469591,
+      "testing_log_loss": 0.680915804984857,
+      "testing_accuracy": 0.551789077212806
+    }
+  },
+  "learned_trust_model": {
+    "AI_confidence_predictor": "learned_ai_trust",
+    "learning_rate_alpha": 0.04225479068845808,
+    "AI_performance_encoding": {
+      "multiPV_1": 1,
+      "multiPV_7": 0
+    },
+    "trust_initialization": "baseline aiconf, updated using the three practice trials",
+    "coefficients": {
+      "delta_0": -1.217030393300457,
+      "beta_1": 1.6800883428587023,
+      "beta_2": 0.08744057568385279,
+      "gamma_1": 1.0830889437850841,
+      "gamma_2": -0.06639574839049227
+    },
+    "training": {
+      "training_observations": 2086,
+      "training_excluded_ambiguous_adoption": 236,
+      "training_excluded_missing_predictors": 78,
+      "training_log_likelihood": -1367.382869211294,
+      "iterations": 5
+    },
+    "testing": {
+      "testing_observations": 531,
+      "testing_excluded_ambiguous_adoption": 49,
+      "testing_excluded_missing_predictors": 20,
+      "testing_log_likelihood": -365.99514628434906,
+      "testing_log_loss": 0.6892563960157233,
+      "testing_accuracy": 0.5630885122410546
+    }
+  },
+  "hybrid_model": {
+    "AI_confidence_predictors": [
+      "ai_belief",
+      "learned_ai_trust"
+    ],
+    "learning_rate_alpha": 0.04225479068845808,
+    "coefficients": {
+      "delta_0": -1.34804527387912,
+      "beta_reported_confidence": -0.7616756420420482,
+      "beta_relative_quality": 0.09041962952298875,
+      "gamma_perceived_ability": 0.8820472773795477,
+      "gamma_independent_performance": -0.08177853462752331,
+      "beta_learned_trust": 2.249003629649362
+    },
+    "training": {
+      "training_observations": 2086,
+      "training_excluded_ambiguous_adoption": 236,
+      "training_excluded_missing_predictors": 78,
+      "training_log_likelihood": -1360.4788903654585,
+      "iterations": 5
+    },
+    "testing": {
+      "testing_observations": 531,
+      "testing_excluded_ambiguous_adoption": 49,
+      "testing_excluded_missing_predictors": 20,
+      "testing_log_likelihood": -369.45798936196866,
+      "testing_log_loss": 0.6957777577438204,
+      "testing_accuracy": 0.5536723163841808
+    }
+  },
+  "test_comparison": {
+    "log_loss_improvement_over_reported_confidence": -0.008340591030866262,
+    "accuracy_difference_vs_reported_confidence": 0.011299435028248594
+  },
+  "cross_validation": {
+    "method": "condition-stratified grouped cross-validation",
+    "folds": 5,
+    "participant_group": "(id, condition)",
+    "out_of_fold_trials": 2617,
+    "fold_results": [
+      {
+        "fold": 1,
+        "training_groups": 80,
+        "testing_groups": 20,
+        "learning_rate_alpha": 0.4276774181537086,
+        "reported_confidence": {
+          "observations": 525,
+          "log_loss": 0.6893832386741553,
+          "accuracy": 0.5142857142857142
+        },
+        "learned_trust": {
+          "observations": 525,
+          "log_loss": 0.6908405714630473,
+          "accuracy": 0.5219047619047619
+        },
+        "hybrid": {
+          "observations": 525,
+          "log_loss": 0.6972252917584207,
+          "accuracy": 0.5276190476190477
+        },
+        "paired_trials": 525,
+        "hybrid_paired_trials": 525
+      },
+      {
+        "fold": 2,
+        "training_groups": 80,
+        "testing_groups": 20,
+        "learning_rate_alpha": 0.08627280158188061,
+        "reported_confidence": {
+          "observations": 526,
+          "log_loss": 0.6707962304910597,
+          "accuracy": 0.591254752851711
+        },
+        "learned_trust": {
+          "observations": 526,
+          "log_loss": 0.669056991331865,
+          "accuracy": 0.5950570342205324
+        },
+        "hybrid": {
+          "observations": 526,
+          "log_loss": 0.6695262458663181,
+          "accuracy": 0.6159695817490495
+        },
+        "paired_trials": 526,
+        "hybrid_paired_trials": 526
+      },
+      {
+        "fold": 3,
+        "training_groups": 80,
+        "testing_groups": 20,
+        "learning_rate_alpha": 0.06339953654375323,
+        "reported_confidence": {
+          "observations": 522,
+          "log_loss": 0.6648288721107246,
+          "accuracy": 0.553639846743295
+        },
+        "learned_trust": {
+          "observations": 522,
+          "log_loss": 0.6616083534140588,
+          "accuracy": 0.5823754789272031
+        },
+        "hybrid": {
+          "observations": 522,
+          "log_loss": 0.6659304519242281,
+          "accuracy": 0.5689655172413793
+        },
+        "paired_trials": 522,
+        "hybrid_paired_trials": 522
+      },
+      {
+        "fold": 4,
+        "training_groups": 80,
+        "testing_groups": 20,
+        "learning_rate_alpha": 0.6016097543370283,
+        "reported_confidence": {
+          "observations": 520,
+          "log_loss": 0.6931580659109611,
+          "accuracy": 0.5365384615384615
+        },
+        "learned_trust": {
+          "observations": 520,
+          "log_loss": 0.6860134880387398,
+          "accuracy": 0.5442307692307692
+        },
+        "hybrid": {
+          "observations": 520,
+          "log_loss": 0.6831189656957471,
+          "accuracy": 0.5538461538461539
+        },
+        "paired_trials": 520,
+        "hybrid_paired_trials": 520
+      },
+      {
+        "fold": 5,
+        "training_groups": 80,
+        "testing_groups": 20,
+        "learning_rate_alpha": 0.08797944585885685,
+        "reported_confidence": {
+          "observations": 524,
+          "log_loss": 0.6394591514167698,
+          "accuracy": 0.6297709923664122
+        },
+        "learned_trust": {
+          "observations": 524,
+          "log_loss": 0.6449284175076528,
+          "accuracy": 0.6049618320610687
+        },
+        "hybrid": {
+          "observations": 524,
+          "log_loss": 0.6413039844328465,
+          "accuracy": 0.6106870229007634
+        },
+        "paired_trials": 524,
+        "hybrid_paired_trials": 524
+      }
+    ],
+    "reported_confidence": {
+      "observations": 2617,
+      "log_loss": 0.671503430798668,
+      "accuracy": 0.565150936186473
+    },
+    "learned_trust": {
+      "observations": 2617,
+      "log_loss": 0.6704793055005557,
+      "accuracy": 0.5697363393198319
+    },
+    "hybrid": {
+      "observations": 2617,
+      "log_loss": 0.6714157162429887,
+      "accuracy": 0.5754680932365304
+    },
+    "comparison": {
+      "log_loss_improvement_over_reported_confidence": 0.001024125298112355,
+      "accuracy_difference_vs_reported_confidence": 0.004585403133358867,
+      "participant_cluster_bootstrap_95_percentile_intervals": {
+        "unit": "(id, condition) participant groups, stratified by condition",
+        "replicates": 1000,
+        "log_loss_improvement_95_percentile_interval": [
+          -0.00663852582929744,
+          0.007986178841294872
+        ],
+        "accuracy_difference_95_percentile_interval": [
+          -0.010381941670113798,
+          0.020603807811991358
+        ]
+      }
+    },
+    "hybrid_comparison": {
+      "log_loss_improvement_over_reported_confidence": 8.771455567935238e-05,
+      "accuracy_difference_vs_reported_confidence": 0.010317157050057313,
+      "participant_cluster_bootstrap_95_percentile_intervals": {
+        "unit": "(id, condition) participant groups, stratified by condition",
+        "replicates": 1000,
+        "log_loss_improvement_95_percentile_interval": [
+          -0.00708728622838109,
+          0.006834409017069791
+        ],
+        "accuracy_difference_95_percentile_interval": [
+          -0.006102678938789374,
+          0.026538972286374134
+        ]
+      }
+    }
+  }
+}

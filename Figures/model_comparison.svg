@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="430" viewBox="0 0 780 430">
+<rect width="100%" height="100%" fill="white"/>
+<style>
+text { font-family: Arial, Helvetica, sans-serif; fill: #1f2937; }
+.title { font-size: 20px; font-weight: bold; }
+.axis { font-size: 12px; }
+.label { font-size: 13px; }
+.legend { font-size: 12px; }
+</style>
+<text x="390" y="34" text-anchor="middle" class="title">Cross-validation model comparison</text>
+<text x="245.0" y="50" text-anchor="middle" class="label">Accuracy</text>
+<rect x="133.4" y="258.8" width="66.4" height="91.2" fill="#2563eb"/>
+<text x="166.6" y="251.8" text-anchor="middle" class="axis">0.565</text>
+<rect x="207.8" y="252.4" width="66.4" height="97.6" fill="#7c3aed"/>
+<text x="241.0" y="245.4" text-anchor="middle" class="axis">0.570</text>
+<rect x="282.2" y="244.3" width="66.4" height="105.7" fill="#059669"/>
+<text x="315.4" y="237.3" text-anchor="middle" class="axis">0.575</text>
+<line x1="90.0" y1="350.0" x2="369.0" y2="350.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="83.0" y="354.0" text-anchor="end" class="axis">0.500</text>
+<line x1="90.0" y1="280.0" x2="369.0" y2="280.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="83.0" y="284.0" text-anchor="end" class="axis">0.550</text>
+<line x1="90.0" y1="210.0" x2="369.0" y2="210.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="83.0" y="214.0" text-anchor="end" class="axis">0.600</text>
+<line x1="90.0" y1="140.0" x2="369.0" y2="140.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="83.0" y="144.0" text-anchor="end" class="axis">0.650</text>
+<line x1="90.0" y1="70.0" x2="369.0" y2="70.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="83.0" y="74.0" text-anchor="end" class="axis">0.700</text>
+<text x="555.0" y="50" text-anchor="middle" class="label">Log loss</text>
+<rect x="443.4" y="239.7" width="66.4" height="110.3" fill="#2563eb"/>
+<text x="476.6" y="232.7" text-anchor="middle" class="axis">0.672</text>
+<rect x="517.8" y="243.3" width="66.4" height="106.7" fill="#7c3aed"/>
+<text x="551.0" y="236.3" text-anchor="middle" class="axis">0.670</text>
+<rect x="592.2" y="240.0" width="66.4" height="110.0" fill="#059669"/>
+<text x="625.4" y="233.0" text-anchor="middle" class="axis">0.671</text>
+<line x1="400.0" y1="350.0" x2="679.0" y2="350.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="393.0" y="354.0" text-anchor="end" class="axis">0.640</text>
+<line x1="400.0" y1="280.0" x2="679.0" y2="280.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="393.0" y="284.0" text-anchor="end" class="axis">0.660</text>
+<line x1="400.0" y1="210.0" x2="679.0" y2="210.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="393.0" y="214.0" text-anchor="end" class="axis">0.680</text>
+<line x1="400.0" y1="140.0" x2="679.0" y2="140.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="393.0" y="144.0" text-anchor="end" class="axis">0.700</text>
+<line x1="400.0" y1="70.0" x2="679.0" y2="70.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="393.0" y="74.0" text-anchor="end" class="axis">0.720</text>
+<rect x="90" y="376" width="14" height="14" fill="#2563eb"/>
+<text x="112" y="388" class="legend">Reported confidence</text>
+<rect x="300" y="376" width="14" height="14" fill="#7c3aed"/>
+<text x="322" y="388" class="legend">Learned trust</text>
+<rect x="510" y="376" width="14" height="14" fill="#059669"/>
+<text x="532" y="388" class="legend">Hybrid</text>
+</svg>
