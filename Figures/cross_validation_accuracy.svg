@@ -12,24 +12,24 @@ text { font-family: 'Times New Roman', Times, serif; fill: #000000; }
 .label { font-size: 13px; }
 .legend { font-size: 12px; }
 </style>
-<circle cx="136.0" cy="335.7" r="5" fill="#000000"/>
-<circle cx="268.0" cy="195.4" r="5" fill="#000000"/>
-<circle cx="400.0" cy="264.0" r="5" fill="#000000"/>
-<circle cx="532.0" cy="295.1" r="5" fill="#000000"/>
-<circle cx="664.0" cy="125.1" r="5" fill="#000000"/>
-<polyline points="136.0,335.7 268.0,195.4 400.0,264.0 532.0,295.1 664.0,125.1" fill="none" stroke="#000000" stroke-width="2.5"/>
-<circle cx="136.0" cy="321.8" r="5" fill="#000000"/>
-<circle cx="268.0" cy="188.4" r="5" fill="#000000"/>
-<circle cx="400.0" cy="211.6" r="5" fill="#000000"/>
-<circle cx="532.0" cy="281.1" r="5" fill="#000000"/>
-<circle cx="664.0" cy="170.4" r="5" fill="#000000"/>
-<polyline points="136.0,321.8 268.0,188.4 400.0,211.6 532.0,281.1 664.0,170.4" fill="none" stroke="#000000" stroke-width="2.5" stroke-dasharray="8 5"/>
-<circle cx="136.0" cy="311.4" r="5" fill="#000000"/>
-<circle cx="268.0" cy="150.3" r="5" fill="#000000"/>
+<circle cx="136.0" cy="307.9" r="5" fill="#000000"/>
+<circle cx="268.0" cy="157.2" r="5" fill="#000000"/>
 <circle cx="400.0" cy="236.0" r="5" fill="#000000"/>
+<circle cx="532.0" cy="281.1" r="5" fill="#000000"/>
+<circle cx="664.0" cy="146.0" r="5" fill="#000000"/>
+<polyline points="136.0,307.9 268.0,157.2 400.0,236.0 532.0,281.1 664.0,146.0" fill="none" stroke="#000000" stroke-width="2.5"/>
+<circle cx="136.0" cy="321.8" r="5" fill="#000000"/>
+<circle cx="268.0" cy="181.5" r="5" fill="#000000"/>
+<circle cx="400.0" cy="204.6" r="5" fill="#000000"/>
+<circle cx="532.0" cy="267.1" r="5" fill="#000000"/>
+<circle cx="664.0" cy="170.4" r="5" fill="#000000"/>
+<polyline points="136.0,321.8 268.0,181.5 400.0,204.6 532.0,267.1 664.0,170.4" fill="none" stroke="#000000" stroke-width="2.5" stroke-dasharray="8 5"/>
+<circle cx="136.0" cy="311.4" r="5" fill="#000000"/>
+<circle cx="268.0" cy="164.2" r="5" fill="#000000"/>
+<circle cx="400.0" cy="222.0" r="5" fill="#000000"/>
 <circle cx="532.0" cy="263.6" r="5" fill="#000000"/>
-<circle cx="664.0" cy="159.9" r="5" fill="#000000"/>
-<polyline points="136.0,311.4 268.0,150.3 400.0,236.0 532.0,263.6 664.0,159.9" fill="none" stroke="#000000" stroke-width="2.5" stroke-dasharray="2 4"/>
+<circle cx="664.0" cy="142.5" r="5" fill="#000000"/>
+<polyline points="136.0,311.4 268.0,164.2 400.0,222.0 532.0,263.6 664.0,142.5" fill="none" stroke="#000000" stroke-width="2.5" stroke-dasharray="2 4"/>
 <text x="136.0" y="404.0" text-anchor="middle" class="axis">Fold 1</text>
 <text x="268.0" y="404.0" text-anchor="middle" class="axis">Fold 2</text>
 <text x="400.0" y="404.0" text-anchor="middle" class="axis">Fold 3</text>

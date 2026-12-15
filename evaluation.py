@@ -134,6 +134,7 @@ def bootstrap_table(estimates: dict) -> tuple[list[str], list[list[str]]]:
     cross_validation = estimates["cross_validation"]
     comparison = cross_validation["comparison"]
     hybrid_comparison = cross_validation["hybrid_comparison"]
+    hybrid_vs_learned = cross_validation["hybrid_vs_learned_comparison"]
     headers = [
         "Comparison",
         "Point estimate",
@@ -157,6 +158,18 @@ def bootstrap_table(estimates: dict) -> tuple[list[str], list[list[str]]]:
         "accuracy_difference_vs_reported_confidence"
     ]
     hybrid_accuracy_interval = hybrid_comparison[
+        "participant_cluster_bootstrap_95_percentile_intervals"
+    ]["accuracy_difference_95_percentile_interval"]
+    hybrid_learned_log_loss = hybrid_vs_learned[
+        "log_loss_improvement_over_learned_trust"
+    ]
+    hybrid_learned_log_loss_interval = hybrid_vs_learned[
+        "participant_cluster_bootstrap_95_percentile_intervals"
+    ]["log_loss_improvement_95_percentile_interval"]
+    hybrid_learned_accuracy = hybrid_vs_learned[
+        "accuracy_difference_vs_learned_trust"
+    ]
+    hybrid_learned_accuracy_interval = hybrid_vs_learned[
         "participant_cluster_bootstrap_95_percentile_intervals"
     ]["accuracy_difference_95_percentile_interval"]
 
@@ -184,6 +197,18 @@ def bootstrap_table(estimates: dict) -> tuple[list[str], list[list[str]]]:
             format_number(hybrid_accuracy),
             f"[{format_number(hybrid_accuracy_interval[0])}, "
             f"{format_number(hybrid_accuracy_interval[1])}]",
+        ],
+        [
+            "Hybrid - learned: log loss",
+            format_number(hybrid_learned_log_loss),
+            f"[{format_number(hybrid_learned_log_loss_interval[0])}, "
+            f"{format_number(hybrid_learned_log_loss_interval[1])}]",
+        ],
+        [
+            "Hybrid - learned: accuracy",
+            format_number(hybrid_learned_accuracy),
+            f"[{format_number(hybrid_learned_accuracy_interval[0])}, "
+            f"{format_number(hybrid_learned_accuracy_interval[1])}]",
         ],
     ]
     return headers, rows
@@ -374,51 +399,108 @@ def cv_fold_figure(estimates: dict, output_path: Path) -> None:
 
 
 def bootstrap_interval_figure(estimates: dict, output_path: Path) -> None:
-    comparison = estimates["cross_validation"]["hybrid_comparison"]
-    bootstrap = comparison["participant_cluster_bootstrap_95_percentile_intervals"]
-    log_interval = bootstrap["log_loss_improvement_95_percentile_interval"]
-    accuracy_interval = bootstrap["accuracy_difference_95_percentile_interval"]
-    width, height = 820, 360
+    cross_validation = estimates["cross_validation"]
+    comparisons = [
+        (
+            "Learned - reported",
+            cross_validation["comparison"],
+            "log_loss_improvement_over_reported_confidence",
+            "accuracy_difference_vs_reported_confidence",
+        ),
+        (
+            "Hybrid - reported",
+            cross_validation["hybrid_comparison"],
+            "log_loss_improvement_over_reported_confidence",
+            "accuracy_difference_vs_reported_confidence",
+        ),
+        (
+            "Hybrid - learned",
+            cross_validation["hybrid_vs_learned_comparison"],
+            "log_loss_improvement_over_learned_trust",
+            "accuracy_difference_vs_learned_trust",
+        ),
+    ]
+    width, height = 980, 500
+    plot_left, plot_width = 330, 400
+    interval_text_x = 755
     elements = [
-        '<line x1="410" y1="70" x2="410" y2="300" '
-        'stroke="#666666" stroke-width="1.5"/>',
+        '<text x="30" y="28" class="label">'
+        "95% participant-cluster bootstrap intervals "
+        "(positive favors the first model)</text>",
     ]
 
-    for y, label, interval, point, scale in [
+    metrics = (
         (
-            145,
             "Log loss improvement",
-            log_interval,
-            comparison["log_loss_improvement_over_reported_confidence"],
-            (-0.008, 0.009),
+            "log_loss_improvement_95_percentile_interval",
+            0,
+            (-0.01, 0.01),
         ),
         (
-            245,
             "Accuracy difference",
-            accuracy_interval,
-            comparison["accuracy_difference_vs_reported_confidence"],
-            (-0.008, 0.028),
+            "accuracy_difference_95_percentile_interval",
+            1,
+            (-0.025, 0.025),
         ),
-    ]:
+    )
+    for metric_index, (
+        metric_label,
+        interval_key,
+        point_index,
+        scale,
+    ) in enumerate(metrics):
+        section_top = 65 + metric_index * 205
+        elements.append(
+            f'<text x="30" y="{section_top}" class="label">'
+            f"{svg_escape(metric_label)}</text>"
+        )
         minimum, maximum = scale
-        x1 = 410 + (interval[0] - minimum) / (maximum - minimum) * 340 - 170
-        x2 = 410 + (interval[1] - minimum) / (maximum - minimum) * 340 - 170
-        point_x = 410 + (point - minimum) / (maximum - minimum) * 340 - 170
+        zero_x = plot_left + plot_width * (0 - minimum) / (maximum - minimum)
         elements.append(
-            f'<line x1="{x1:.1f}" y1="{y}" x2="{x2:.1f}" y2="{y}" '
-            'stroke="#000000" stroke-width="8"/>'
+            f'<line x1="{zero_x:.1f}" y1="{section_top + 15}" '
+            f'x2="{zero_x:.1f}" y2="{section_top + 155}" '
+            'stroke="#666666" stroke-width="1.5"/>'
         )
-        elements.append(
-            f'<circle cx="{point_x:.1f}" cy="{y}" r="7" '
-            'fill="white" stroke="#000000" stroke-width="2"/>'
-        )
-        elements.append(
-            f'<text x="55" y="{y + 5}" class="label">{svg_escape(label)}</text>'
-        )
-        elements.append(
-            f'<text x="620" y="{y + 5}" class="axis">'
-            f"[{interval[0]:.4f}, {interval[1]:.4f}]</text>"
-        )
+        for comparison_index, (
+            comparison_label,
+            comparison,
+            log_loss_key,
+            accuracy_key,
+        ) in enumerate(comparisons):
+            bootstrap = comparison[
+                "participant_cluster_bootstrap_95_percentile_intervals"
+            ]
+            interval = bootstrap[interval_key]
+            point = comparison[
+                log_loss_key if point_index == 0 else accuracy_key
+            ]
+            y = section_top + 40 + comparison_index * 42
+            x1 = plot_left + (interval[0] - minimum) / (maximum - minimum) * plot_width
+            x2 = plot_left + (interval[1] - minimum) / (maximum - minimum) * plot_width
+            point_x = plot_left + (point - minimum) / (maximum - minimum) * plot_width
+            elements.append(
+                f'<text x="30" y="{y + 5}" class="axis">'
+                f"{svg_escape(comparison_label)}</text>"
+            )
+            elements.append(
+                f'<line x1="{x1:.1f}" y1="{y}" x2="{x2:.1f}" y2="{y}" '
+                'stroke="#000000" stroke-width="5"/>'
+            )
+            elements.append(
+                f'<circle cx="{point_x:.1f}" cy="{y}" r="6" '
+                'fill="white" stroke="#000000" stroke-width="2"/>'
+            )
+            elements.append(
+                f'<text x="{interval_text_x}" y="{y + 5}" class="axis">'
+                f"[{interval[0]:.4f}, {interval[1]:.4f}]</text>"
+            )
+        for tick in (minimum, 0, maximum):
+            x = plot_left + (tick - minimum) / (maximum - minimum) * plot_width
+            elements.append(
+                f'<text x="{x:.1f}" y="{section_top + 175}" '
+                'text-anchor="middle" class="axis">'
+                f"{tick:.3f}</text>"
+            )
     write_svg(output_path, width, height, elements)
 
 

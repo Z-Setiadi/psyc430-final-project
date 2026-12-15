@@ -15,7 +15,7 @@ NA = "NA"
 RANDOM_SEED = 42
 CV_FOLDS = 5
 BOOTSTRAP_REPLICATES = 1000
-# Choice probabilities identify delta_0 = beta_0 - gamma_0, not both intercepts.
+# Choice probabilities identify differences between utility coefficients.
 MODEL_COLUMNS = (
     "id",
     "trial",
@@ -37,14 +37,22 @@ MODEL_COLUMNS = (
     "learned_ai_trust",
     "split",
 )
-PARAMETER_NAMES = ("delta_0", "beta_1", "beta_2", "gamma_1", "gamma_2")
+PARAMETER_NAMES = (
+    "delta_0",
+    "delta_ai_confidence",
+    "delta_self_confidence",
+    "delta_ai_performance",
+    "delta_self_performance",
+    "delta_relative_quality",
+)
 HYBRID_PARAMETER_NAMES = (
     "delta_0",
-    "beta_reported_confidence",
-    "beta_relative_quality",
-    "gamma_perceived_ability",
-    "gamma_independent_performance",
-    "beta_learned_trust",
+    "delta_reported_ai_confidence",
+    "delta_learned_ai_trust",
+    "delta_self_confidence",
+    "delta_ai_performance",
+    "delta_self_performance",
+    "delta_relative_quality",
 )
 
 
@@ -61,30 +69,61 @@ def utility_adopting_ai(
     beta_0: float,
     beta_1: float,
     beta_2: float,
+    beta_3: float,
+    beta_4: float,
+    beta_5: float,
     previous_ai_confidence: float | None,
+    previous_self_confidence: float | None,
+    previous_ai_performance: float | None,
+    previous_self_performance: float | None,
     relative_quality: float | None,
 ) -> float | None:
-    if previous_ai_confidence is None or relative_quality is None:
+    factors = (
+        previous_ai_confidence,
+        previous_self_confidence,
+        previous_ai_performance,
+        previous_self_performance,
+        relative_quality,
+    )
+    if any(factor is None for factor in factors):
         return None
-    return beta_0 + beta_1 * previous_ai_confidence + beta_2 * relative_quality
+    return beta_0 + fsum(
+        coefficient * factor
+        for coefficient, factor in zip(
+            (beta_1, beta_2, beta_3, beta_4, beta_5), factors
+        )
+        if factor is not None
+    )
 
 
 def utility_relying_on_self(
     gamma_0: float,
     gamma_1: float,
     gamma_2: float,
+    gamma_3: float,
+    gamma_4: float,
+    gamma_5: float,
+    previous_ai_confidence: float | None,
     previous_self_confidence: float | None,
-    previous_independent_performance: float | None,
+    previous_ai_performance: float | None,
+    previous_self_performance: float | None,
+    relative_quality: float | None,
 ) -> float | None:
-    if (
-        previous_self_confidence is None
-        or previous_independent_performance is None
-    ):
+    factors = (
+        previous_ai_confidence,
+        previous_self_confidence,
+        previous_ai_performance,
+        previous_self_performance,
+        relative_quality,
+    )
+    if any(factor is None for factor in factors):
         return None
-    return (
-        gamma_0
-        + gamma_1 * previous_self_confidence
-        + gamma_2 * previous_independent_performance
+    return gamma_0 + fsum(
+        coefficient * factor
+        for coefficient, factor in zip(
+            (gamma_1, gamma_2, gamma_3, gamma_4, gamma_5), factors
+        )
+        if factor is not None
     )
 
 
@@ -183,6 +222,25 @@ def mean_previous_quality(
     return mean(qualities) if qualities else NA
 
 
+def choice_predictors(
+    row: dict[str, int | float | str],
+    ai_confidence_column: str,
+) -> list[float] | None:
+    values = [
+        parse_number(str(row[column]), column)
+        for column in (
+            ai_confidence_column,
+            "perceived_ability",
+            "ai_experience",
+            "demonstrated_ability",
+            "rel_qual",
+        )
+    ]
+    if any(value is None for value in values):
+        return None
+    return [1.0, *(value for value in values if value is not None)]
+
+
 def prepare_observations(
     rows: list[dict[str, int | float | str]],
     ai_confidence_column: str = "ai_belief",
@@ -199,40 +257,12 @@ def prepare_observations(
             excluded["ambiguous_adoption"] += 1
             continue
 
-        ai_belief = parse_number(
-            str(row[ai_confidence_column]), ai_confidence_column
-        )
-        relative_quality = parse_number(str(row["rel_qual"]), "rel_qual")
-        self_confidence = parse_number(
-            str(row["perceived_ability"]), "perceived_ability"
-        )
-        independent_performance = parse_number(
-            str(row["demonstrated_ability"]), "demonstrated_ability"
-        )
-        if any(
-            value is None
-            for value in (
-                ai_belief,
-                relative_quality,
-                self_confidence,
-                independent_performance,
-            )
-        ):
+        predictors = choice_predictors(row, ai_confidence_column)
+        if predictors is None:
             excluded["missing_predictors"] += 1
             continue
 
-        observations.append(
-            (
-                [
-                    1.0,
-                    ai_belief,
-                    relative_quality,
-                    -self_confidence,
-                    -independent_performance,
-                ],
-                int(outcome),
-            )
-        )
+        observations.append((predictors, int(outcome)))
     return observations, excluded
 
 
@@ -413,10 +443,11 @@ def prepare_hybrid_observations(
     excluded = {"ambiguous_adoption": 0, "missing_predictors": 0}
     predictors_by_row = (
         "ai_belief",
-        "rel_qual",
-        "perceived_ability",
-        "demonstrated_ability",
         "learned_ai_trust",
+        "perceived_ability",
+        "ai_experience",
+        "demonstrated_ability",
+        "rel_qual",
     )
 
     for row in rows:
@@ -431,16 +462,24 @@ def prepare_hybrid_observations(
         if any(value is None for value in values):
             excluded["missing_predictors"] += 1
             continue
-        reported_confidence, relative_quality, self_confidence, performance, trust = values
+        (
+            reported_confidence,
+            trust,
+            self_confidence,
+            ai_performance,
+            self_performance,
+            relative_quality,
+        ) = values
         observations.append(
             (
                 [
                     1.0,
                     reported_confidence,
-                    relative_quality,
-                    -self_confidence,
-                    -performance,
                     trust,
+                    self_confidence,
+                    ai_performance,
+                    self_performance,
+                    relative_quality,
                 ],
                 int(outcome),
             )
@@ -538,22 +577,31 @@ def hybrid_prediction_records(
             parse_number(str(row[column]), column)
             for column in (
                 "ai_belief",
-                "rel_qual",
-                "perceived_ability",
-                "demonstrated_ability",
                 "learned_ai_trust",
+                "perceived_ability",
+                "ai_experience",
+                "demonstrated_ability",
+                "rel_qual",
             )
         ]
         if any(value is None for value in values):
             continue
-        reported_confidence, relative_quality, self_confidence, performance, trust = values
+        (
+            reported_confidence,
+            trust,
+            self_confidence,
+            ai_performance,
+            self_performance,
+            relative_quality,
+        ) = values
         predictors = [
             1.0,
             reported_confidence,
-            relative_quality,
-            -self_confidence,
-            -performance,
             trust,
+            self_confidence,
+            ai_performance,
+            self_performance,
+            relative_quality,
         ]
         utility_diff = fsum(
             parameter * predictor
@@ -584,34 +632,10 @@ def prediction_records(
         outcome = str(row["adopted"])
         if outcome not in ("0", "1"):
             continue
-        ai_confidence = parse_number(
-            str(row[ai_confidence_column]), ai_confidence_column
-        )
-        relative_quality = parse_number(str(row["rel_qual"]), "rel_qual")
-        self_confidence = parse_number(
-            str(row["perceived_ability"]), "perceived_ability"
-        )
-        independent_performance = parse_number(
-            str(row["demonstrated_ability"]), "demonstrated_ability"
-        )
-        if any(
-            value is None
-            for value in (
-                ai_confidence,
-                relative_quality,
-                self_confidence,
-                independent_performance,
-            )
-        ):
+        predictors = choice_predictors(row, ai_confidence_column)
+        if predictors is None:
             continue
 
-        predictors = [
-            1.0,
-            ai_confidence,
-            relative_quality,
-            -self_confidence,
-            -independent_performance,
-        ]
         utility_diff = fsum(
             parameter * predictor
             for parameter, predictor in zip(parameters, predictors)
@@ -897,6 +921,12 @@ def grouped_cross_validation(
     hybrid_bootstrap_intervals = bootstrap_paired_differences(
         hybrid_paired_predictions
     )
+    learned_hybrid_paired_predictions = paired_predictions(
+        extension_predictions, hybrid_predictions
+    )
+    learned_hybrid_bootstrap_intervals = bootstrap_paired_differences(
+        learned_hybrid_paired_predictions
+    )
     return {
         "method": "condition-stratified grouped cross-validation",
         "folds": folds,
@@ -930,6 +960,19 @@ def grouped_cross_validation(
             ),
             "participant_cluster_bootstrap_95_percentile_intervals": (
                 hybrid_bootstrap_intervals
+            ),
+        },
+        "hybrid_vs_learned_comparison": {
+            "log_loss_improvement_over_learned_trust": (
+                float(extension_metrics["log_loss"])
+                - float(hybrid_metrics["log_loss"])
+            ),
+            "accuracy_difference_vs_learned_trust": (
+                float(hybrid_metrics["accuracy"])
+                - float(extension_metrics["accuracy"])
+            ),
+            "participant_cluster_bootstrap_95_percentile_intervals": (
+                learned_hybrid_bootstrap_intervals
             ),
         },
     }
@@ -1226,8 +1269,20 @@ def main() -> None:
             )
         },
         "utility_difference_equation": (
-            "delta_0 + beta_1*AI_confidence + beta_2*rel_qual "
-            "- gamma_1*perceived_ability - gamma_2*demonstrated_ability"
+            "(beta_0-gamma_0) + (beta_1-gamma_1)*A "
+            "+ (beta_2-gamma_2)*S + (beta_3-gamma_3)*P_AI "
+            "+ (beta_4-gamma_4)*P_Self + (beta_5-gamma_5)*Q"
+        ),
+        "shared_utility_factors": {
+            "A": "previous AI confidence or learned AI trust",
+            "S": "previous self confidence",
+            "P_AI": "mean quality of previous AI suggestions",
+            "P_Self": "mean quality of previous self-selected moves",
+            "Q": "current relative quality",
+        },
+        "coefficient_identifiability": (
+            "Binary choices identify beta_j-gamma_j, not the separate "
+            "utility coefficients"
         ),
         "reported_confidence_model": {
             "AI_confidence_predictor": "ai_belief",

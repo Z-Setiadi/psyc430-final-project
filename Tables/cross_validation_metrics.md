@@ -1,5 +1,5 @@
 | Model | Observations | Accuracy | Log loss |
 | --- | --- | --- | --- |
-| Reported confidence | 2617 | 0.5652 | 0.6715 |
-| Learned trust | 2617 | 0.5697 | 0.6705 |
-| Hybrid | 2617 | 0.5755 | 0.6714 |
+| Reported confidence | 2617 | 0.5747 | 0.6716 |
+| Learned trust | 2617 | 0.5728 | 0.6714 |
+| Hybrid | 2617 | 0.5774 | 0.6718 |
