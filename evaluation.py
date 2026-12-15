@@ -203,9 +203,16 @@ def write_svg(path: Path, width: int, height: int, elements: list[str]) -> None:
         '<svg xmlns="http://www.w3.org/2000/svg" '
         f'width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         '<rect width="100%" height="100%" fill="white"/>',
+        "<defs>",
+        '<pattern id="diagonalHatch" width="8" height="8" '
+        'patternUnits="userSpaceOnUse">',
+        '<rect width="8" height="8" fill="white"/>',
+        '<path d="M-2,2 L2,-2 M0,8 L8,0 M6,10 L10,6" '
+        'stroke="black" stroke-width="1.5"/>',
+        "</pattern>",
+        "</defs>",
         '<style>',
-        "text { font-family: Arial, Helvetica, sans-serif; fill: #1f2937; }",
-        ".title { font-size: 20px; font-weight: bold; }",
+        "text { font-family: 'Times New Roman', Times, serif; fill: #000000; }",
         ".axis { font-size: 12px; }",
         ".label { font-size: 13px; }",
         ".legend { font-size: 12px; }",
@@ -229,13 +236,10 @@ def grouped_bar_figure(
     width, height = 780, 430
     chart_left, chart_top = 90, 70
     chart_width, chart_height = 620, 280
-    elements = [
-        '<text x="390" y="34" text-anchor="middle" class="title">'
-        "Cross-validation model comparison</text>"
-    ]
+    elements = []
 
     metrics = ("accuracy", "log_loss")
-    model_colors = ["#2563eb", "#7c3aed", "#059669"]
+    model_colors = ["#000000", "#ffffff", "url(#diagonalHatch)"]
     metric_width = chart_width / 2
     group_width = metric_width * 0.72
     bar_width = group_width / len(model_results)
@@ -267,7 +271,8 @@ def grouped_bar_figure(
             elements.append(
                 f'<rect x="{x:.1f}" y="{y:.1f}" '
                 f'width="{bar_width - 8:.1f}" height="{bar_height:.1f}" '
-                f'fill="{model_colors[model_index]}"/>'
+                f'fill="{model_colors[model_index]}" stroke="#000000" '
+                'stroke-width="1"/>'
             )
             elements.append(
                 f'<text x="{x + (bar_width - 8) / 2:.1f}" y="{y - 7:.1f}" '
@@ -281,7 +286,7 @@ def grouped_bar_figure(
             elements.append(
                 f'<line x1="{axis_x}" y1="{y:.1f}" '
                 f'x2="{axis_x + metric_width * 0.9:.1f}" y2="{y:.1f}" '
-                'stroke="#e5e7eb" stroke-width="1"/>'
+                'stroke="#b0b0b0" stroke-width="1"/>'
             )
             elements.append(
                 f'<text x="{axis_x - 7:.1f}" y="{y + 4:.1f}" '
@@ -293,7 +298,8 @@ def grouped_bar_figure(
         x = chart_left + model_index * 210
         elements.append(
             f'<rect x="{x}" y="{legend_y - 12}" width="14" height="14" '
-            f'fill="{model_colors[model_index]}"/>'
+            f'fill="{model_colors[model_index]}" stroke="#000000" '
+            'stroke-width="1"/>'
         )
         elements.append(
             f'<text x="{x + 22}" y="{legend_y}" class="legend">'
@@ -307,17 +313,14 @@ def cv_fold_figure(estimates: dict, output_path: Path) -> None:
     width, height = 780, 470
     chart_left, chart_top = 70, 70
     chart_width, chart_height = 660, 310
-    elements = [
-        '<text x="390" y="34" text-anchor="middle" class="title">'
-        "Cross-validation fold results</text>"
-    ]
+    elements = []
 
     model_specs = [
-        ("reported_confidence", "Reported confidence", "#2563eb"),
-        ("learned_trust", "Learned trust", "#7c3aed"),
-        ("hybrid", "Hybrid", "#059669"),
+        ("reported_confidence", "Reported confidence", "#000000", ""),
+        ("learned_trust", "Learned trust", "#000000", "8 5"),
+        ("hybrid", "Hybrid", "#000000", "2 4"),
     ]
-    for key, label, color in model_specs:
+    for key, label, color, dash_pattern in model_specs:
         values = [float(fold[key]["accuracy"]) for fold in folds]
         minimum, maximum = 0.49, 0.66
         step = chart_width / len(values)
@@ -327,11 +330,13 @@ def cv_fold_figure(estimates: dict, output_path: Path) -> None:
             y = chart_top + chart_height * (1 - (value - minimum) / (maximum - minimum))
             points.append(f"{x:.1f},{y:.1f}")
             elements.append(
-                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{color}"/>'
+                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" '
+                f'fill="{color}"/>'
             )
         elements.append(
             f'<polyline points="{" ".join(points)}" fill="none" '
-            f'stroke="{color}" stroke-width="2.5"/>'
+            f'stroke="{color}" stroke-width="2.5"'
+            f'{f" stroke-dasharray=\"{dash_pattern}\"" if dash_pattern else ""}/>'
         )
 
     for fold_index, fold in enumerate(folds):
@@ -346,7 +351,7 @@ def cv_fold_figure(estimates: dict, output_path: Path) -> None:
         elements.append(
             f'<line x1="{chart_left}" y1="{y:.1f}" '
             f'x2="{chart_left + chart_width}" y2="{y:.1f}" '
-            'stroke="#e5e7eb" stroke-width="1"/>'
+            'stroke="#b0b0b0" stroke-width="1"/>'
         )
         elements.append(
             f'<text x="{chart_left - 8}" y="{y + 4:.1f}" '
@@ -354,11 +359,12 @@ def cv_fold_figure(estimates: dict, output_path: Path) -> None:
         )
 
     legend_y = chart_top + chart_height + 55
-    for index, (_, label, color) in enumerate(model_specs):
+    for index, (_, label, color, dash_pattern) in enumerate(model_specs):
         x = chart_left + index * 220
         elements.append(
             f'<line x1="{x}" y1="{legend_y - 4}" x2="{x + 22}" '
-            f'y2="{legend_y - 4}" stroke="{color}" stroke-width="3"/>'
+            f'y2="{legend_y - 4}" stroke="{color}" stroke-width="3"'
+            f'{f" stroke-dasharray=\"{dash_pattern}\"" if dash_pattern else ""}/>'
         )
         elements.append(
             f'<text x="{x + 30}" y="{legend_y}" class="legend">'
@@ -374,10 +380,8 @@ def bootstrap_interval_figure(estimates: dict, output_path: Path) -> None:
     accuracy_interval = bootstrap["accuracy_difference_95_percentile_interval"]
     width, height = 820, 360
     elements = [
-        '<text x="410" y="34" text-anchor="middle" class="title">'
-        "Hybrid minus reported confidence: 95% bootstrap intervals</text>",
         '<line x1="410" y1="70" x2="410" y2="300" '
-        'stroke="#9ca3af" stroke-width="1.5"/>',
+        'stroke="#666666" stroke-width="1.5"/>',
     ]
 
     for y, label, interval, point, scale in [
@@ -402,10 +406,11 @@ def bootstrap_interval_figure(estimates: dict, output_path: Path) -> None:
         point_x = 410 + (point - minimum) / (maximum - minimum) * 340 - 170
         elements.append(
             f'<line x1="{x1:.1f}" y1="{y}" x2="{x2:.1f}" y2="{y}" '
-            'stroke="#2563eb" stroke-width="8"/>'
+            'stroke="#000000" stroke-width="8"/>'
         )
         elements.append(
-            f'<circle cx="{point_x:.1f}" cy="{y}" r="7" fill="#dc2626"/>'
+            f'<circle cx="{point_x:.1f}" cy="{y}" r="7" '
+            'fill="white" stroke="#000000" stroke-width="2"/>'
         )
         elements.append(
             f'<text x="55" y="{y + 5}" class="label">{svg_escape(label)}</text>'
